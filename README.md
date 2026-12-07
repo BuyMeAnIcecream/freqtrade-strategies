@@ -1,232 +1,69 @@
-# 🚀 Optimized Freqtrade Strategies Collection
+# Freqtrade Strategies: research fork
 
-A comprehensive collection of optimized cryptocurrency trading strategies for Freqtrade, featuring advanced market condition filtering, hyperopt optimization, and production-ready deployment configurations.
+A working fork of [freqtrade/freqtrade-strategies](https://github.com/freqtrade/freqtrade-strategies), the community strategy collection for the [Freqtrade](https://www.freqtrade.io/) crypto trading bot. On top of the upstream collection I added a desktop backtesting GUI, a set of market-regime strategies, hyperopt runs, and a one-command Docker deployment.
 
-## 🏆 **Featured Strategy: SmoothOperator Optimized Final**
+> Research and education only. Nothing here is financial advice, and backtest results do not predict live results.
 
-### **Performance Highlights**
-- **Profit**: +0.84% per month (backtested on BTC/USDT)
-- **Risk**: 0.43% maximum drawdown
-- **Trades**: ~12 per month
-- **Win Rate**: 50%
-- **Best For**: Bear markets and sideways markets
+## What I added
 
-### **Key Optimizations**
-- ✅ Market condition filtering (bear/sideways markets only)
-- ✅ Hyperopt-optimized parameters (100 epochs tested)
-- ✅ Improved exit logic (less aggressive exits)
-- ✅ Multi-cryptocurrency support
-- ✅ Production-ready deployment
+### Backtest GUI (`backtest_gui.py`, `run_gui.py`)
 
-## 📊 **Strategy Collection**
+A Tkinter front end for running backtests without the command line. You pick a strategy (found automatically in `user_data/strategies/`), a config file, a timeframe and a date range, with presets for the last 7, 30 or 90 days or the last year. The GUI runs `freqtrade backtesting`, shows progress and saves the results. See [GUI_README.md](GUI_README.md).
 
-### **Day Trading Strategies**
-- **SmoothOperator_Optimized_Final** - Best performing optimized strategy
-- **SmoothOperator_Optimized_v2** - Intermediate optimization version
-- **SmoothOperator_Optimized** - Initial optimization version
-- **Quickie** - High win rate (83.3%) day trading
-- **MACDStrategy** - Classic MACD-based approach
-
-### **Bear Market Strategies**
-- **BearMarketRSI** - RSI-based bear market trading
-- **BearMarketPatterns** - Candlestick pattern recognition
-- **BearMarketHybrid** - Combined RSI and pattern approach
-- **PatternRecognition_BearMarket** - Market condition-aware patterns
-
-### **Scalping Strategies**
-- **ScalpingSimple** - Simple 1-minute scalping
-- **ScalpingUltraFast** - Aggressive ultra-fast scalping
-- **ScalpingMARibbon** - Moving Average Ribbon approach
-
-### **Original Strategies (Modified)**
-- **Supertrend** - Fixed NumPy compatibility
-- **Bandtastic** - Reduced startup candle requirement
-- **CMCWinner** - 15-minute timeframe strategy
-- **ReinforcedQuickie** - Enhanced Quickie strategy
-
-## 🚀 **Quick Deployment**
-
-### **5-Minute Setup**
 ```bash
-# 1. Clone this repository
-git clone https://github.com/BuyMeAnIcecream/freqtrade-strategies.git
-cd freqtrade-strategies
-
-# 2. Run automated deployment
-./deploy.sh
-
-# 3. Configure your Binance API keys
-cd freqtrade-production
-nano config.json
-
-# 4. Start trading
-docker-compose up -d
-```
-
-### **Manual Setup**
-```bash
-# Install Freqtrade
 pip install freqtrade
-
-# Test strategy
-freqtrade backtesting --strategy SmoothOperator_Optimized_Final --timerange 20240101-20240131 --pairs BTC/USDT --dry-run-wallet 1000
-
-# Start live trading
-freqtrade trade --config config_binance_production.json --strategy SmoothOperator_Optimized_Final
+python run_gui.py
 ```
 
-## 📈 **Performance Analysis**
+### Strategies
 
-### **Comprehensive Backtesting Results**
-- **January 2024**: +0.84% profit (market: +1.44%)
-- **Multi-crypto testing**: BTC, ETH, ADA, DOT
-- **Risk metrics**: Sortino 4.01, Sharpe 1.66, Calmar 124.25
-- **Exit analysis**: 7 ROI exits, 5 exit signals
+All of these live in `user_data/strategies/`.
 
-### **Strategy Comparison**
-| Strategy | Trades | Win Rate | Profit | Drawdown | Best For |
-|----------|--------|----------|---------|----------|----------|
-| **SmoothOperator_Optimized_Final** | 12 | 50% | +0.84% | 0.43% | Bear markets |
-| **Quickie** | 6 | 83.3% | -0.54% | N/A | Quality trades |
-| **BearMarketRSI** | 15 | 60% | +2.1% | 1.2% | Bear markets |
-| **ScalpingSimple** | 45 | 35% | -1.2% | 2.1% | High frequency |
+| Group | Strategies | Idea |
+|---|---|---|
+| Market-regime filtering | `SmoothOperator_Optimized`, `_v2`, `_Final` | Upstream SmoothOperator, rebuilt to trade only in bear or sideways markets, with hyperopt-tuned ROI, stop-loss and entry/exit thresholds |
+| Bear-market | `BearMarketRSI`, `BearMarketPatterns`, `BearMarketHybrid`, `PatternRecognition_BearMarket*` | RSI and candlestick-pattern entries gated on a detected downtrend |
+| Scalping | `ScalpingSimple`, `ScalpingUltraFast`, `ScalpingMARibbon`, `HighFreqMAPullback` | 1-minute strategies built on moving-average crossovers, ribbons and pullbacks |
+| Multi-timeframe | `ElliotV5_SMA` (+ hyperopt params) | Elliott-wave oscillator on 5m, with a 1h informative trend filter |
+| Switching | `CryptoKMLMSwitcher_Advanced` | A port of a stock-market "KMLM switcher" to crypto: RSI on the major pairs decides between defensive (stable) and aggressive (volatile) pairs |
+| Other | `DipBuyingStrategy`, `SimpleTestStrategy`, `PatternRecognition_Debug` | Dip buying, plus scaffolding for testing the pipeline |
 
-## 🔧 **Deployment Options**
+I also brought several upstream strategies from `berlinguyinca/` up to date:
 
-### **1. Local Deployment (Recommended)**
-- **Cost**: Free
-- **Setup**: 5 minutes
-- **Best for**: Testing, small amounts
+- `Supertrend`: fixed NumPy compatibility.
+- `Bandtastic`: reduced its startup-candle requirement.
+- Quickie, ReinforcedQuickie, CMCWinner, MACDStrategy, SmoothOperator and SmoothScalp: copied to the top level so the GUI and the deploy script can use them.
 
-### **2. Cloud Deployment**
-- **AWS EC2**: $5-15/month
-- **DigitalOcean**: $6/month
-- **Google Cloud**: $5-15/month
-- **Best for**: 24/7 trading, larger amounts
+[STRATEGY_GUIDE.md](STRATEGY_GUIDE.md) has my notes on the optimization runs.
 
-### **3. VPS Deployment**
-- **DigitalOcean**: $6/month
-- **Linode**: $5/month
-- **Vultr**: $5/month
-- **Best for**: Serious traders, full control
+### Deployment (`deploy.sh`)
 
-## 📋 **Configuration Files**
+A script that installs Docker if it is missing and builds a `freqtrade-production/` folder containing:
 
-- **config_binance_production.json** - Production configuration for Binance
-- **config.json** - Development configuration
-- **deploy.sh** - Automated deployment script
-- **docker-compose.yml** - Docker deployment configuration
+- the chosen strategy and config;
+- a `docker-compose.yml`;
+- `monitor.sh` and `backup.sh` helpers.
 
-## 📚 **Documentation**
+Add your exchange keys to `freqtrade-production/config.json`, then run `docker-compose up -d`. [DEPLOYMENT_GUIDE_COMPLETE.md](DEPLOYMENT_GUIDE_COMPLETE.md) covers local, VPS and cloud setups. Start in dry-run mode.
 
-- **[STRATEGY_GUIDE.md](STRATEGY_GUIDE.md)** - Comprehensive strategy analysis and optimization results
-- **[DEPLOYMENT_GUIDE_COMPLETE.md](DEPLOYMENT_GUIDE_COMPLETE.md)** - Complete deployment and setup guide
-- **[README.md](README.md)** - Project overview and features
+### Demo (`demo_backtest.py`)
 
-## 🎯 **Key Features**
+A self-contained example that needs neither Freqtrade nor exchange data. It generates synthetic price data, runs a simple indicator strategy over it and plots the trades.
 
-### **Market Condition Awareness**
-- Automatically detects bear/sideways markets
-- Avoids trading in strong bull markets
-- Reduces risk during unfavorable conditions
+## Running a backtest from the command line
 
-### **Hyperopt Optimization**
-- 100 epochs of parameter optimization
-- Optimized ROI targets (14.6% → 3.6% → 0%)
-- Fine-tuned entry/exit thresholds
-- Moving average period optimization
-
-### **Risk Management**
-- Conservative stop-loss (-6.1%)
-- Low drawdown target (<1%)
-- Position sizing optimization
-- Emergency stop procedures
-
-### **Multi-Cryptocurrency Support**
-- BTC/USDT (best performance)
-- ETH/USDT
-- ADA/USDT
-- DOT/USDT
-
-## 🚨 **Important Safety Notes**
-
-1. **Start Small**: Begin with $100-500
-2. **Monitor Closely**: Check performance daily
-3. **Risk Management**: Never invest more than you can afford to lose
-4. **Security**: Keep API keys secure, enable 2FA
-5. **Market Conditions**: Strategy works best in bear/sideways markets
-
-## 📊 **Monitoring & Management**
-
-### **Web Interface**
-- Access: http://localhost:8080
-- Real-time trade monitoring
-- Performance metrics
-- Configuration management
-
-### **Command Line Tools**
 ```bash
-# Check status
-./monitor.sh
-
-# View logs
-docker logs freqtrade
-
-# Backup
-./backup.sh
-
-# Emergency stop
-docker-compose down
+freqtrade download-data --exchange binance --pairs BTC/USDT --timeframes 5m 1h --timerange 20240101-
+freqtrade backtesting --config config_example.json \
+  --strategy SmoothOperator_Optimized_Final --timerange 20240101-20240131
 ```
 
-## 🔄 **Maintenance**
+`config_example.json` has dry-run on and placeholder keys. Copy it to `config.json` (which git ignores) before adding anything real.
 
-### **Regular Tasks**
-- Weekly: Check logs and performance
-- Monthly: Update strategy parameters
-- Quarterly: Review and optimize strategy
-- Annually: Full strategy re-evaluation
+## Upstream collection
 
-### **Updates**
-```bash
-# Update Freqtrade
-pip install --upgrade freqtrade
+Everything else in `user_data/strategies/` comes from the upstream repository. That includes `Strategy001`–`005`, `berlinguyinca/`, `futures/`, `lookahead_bias/` and the rest. Credit belongs to the Freqtrade community; see the [upstream README](https://github.com/freqtrade/freqtrade-strategies#readme) for how those strategies are meant to be used.
 
-# Update Docker image
-docker pull freqtrade/freqtrade:stable
-docker-compose down && docker-compose up -d
-```
+## License
 
-## 🤝 **Contributing**
-
-Contributions are welcome! Please feel free to:
-- Submit bug reports
-- Suggest new strategies
-- Improve documentation
-- Optimize existing strategies
-
-## 📄 **License**
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## ⚠️ **Disclaimer**
-
-This software is for educational and research purposes. Cryptocurrency trading involves substantial risk of loss and is not suitable for all investors. Past performance does not guarantee future results. Always do your own research and never invest more than you can afford to lose.
-
-## 📞 **Support**
-
-- **Documentation**: [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md)
-- **Community**: [Freqtrade Discord](https://discord.gg/freqtrade)
-- **Issues**: [GitHub Issues](https://github.com/BuyMeAnIcecream/freqtrade-strategies/issues)
-
----
-
-## 🎉 **Ready to Start Trading?**
-
-Your optimized strategies are ready for deployment! Follow the [QUICK_START.md](QUICK_START.md) guide to get started in 5 minutes.
-
-**Happy Trading! 🚀**
-
----
-
-*Created by [BuyMeAnIcecream](https://github.com/BuyMeAnIcecream) - Optimized for maximum profitability with minimal risk.*
+GPL-3.0, the same as upstream. See [LICENSE](LICENSE).
